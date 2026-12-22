@@ -196,7 +196,8 @@ const DEF_C=[['c_food','Makan & minum','out','#f5a524'],['c_trans','Transportasi
 const LK='dompetku.v1';
 let store={items:{},pend:{},uid:null};
 try{const s=JSON.parse(localStorage.getItem(LK));if(s&&s.items)store={items:s.items,pend:s.pend||{},uid:s.uid||null}}catch(e){}
-const persist=()=>{try{localStorage.setItem(LK,JSON.stringify(store))}catch(e){}};
+let saveFail=false;
+const persist=()=>{try{localStorage.setItem(LK,JSON.stringify(store));saveFail=false}catch(e){saveFail=true}};
 let dcol=null,dUid=null,synced=false,syncState='local',flushing=false;
 
 let W=[],C=[],T=[],G=[],CM={},WM={};
@@ -212,7 +213,7 @@ function derive(){
 }
 function put(id,doc){store.items[id]=doc;store.pend[id]={d:doc};commit()}
 function drop(id){delete store.items[id];store.pend[id]={x:1};commit()}
-function commit(){persist();derive();render(true);flush()}
+function commit(){persist();setSync(syncState);derive();render(true);flush()}
 
 async function flush(){
   if(!dcol||!synced||flushing)return;flushing=true;setSync('wait');
@@ -223,7 +224,7 @@ async function flush(){
   finally{flushing=false}
   setSync(ok?'sync':'err');
 }
-function setSync(s){syncState=s;const m={local:'Tersimpan di HP',wait:'Menyinkronkan…',sync:'Tersinkron',slow:'Offline · aman di HP',err:'Belum tersinkron'};$('#sync').textContent=m[s]||m.local}
+function setSync(s){syncState=s;const m={local:'Tersimpan di HP',wait:'Menyinkronkan…',sync:'Tersinkron',slow:'Offline · aman di HP',err:'Belum tersinkron'};$('#sync').textContent=saveFail&&!synced?'Gagal tersimpan':m[s]||m.local}
 
 async function connect(){
   if(!window.claude||!window.claude.use)return;
@@ -512,7 +513,7 @@ $('#fimp').addEventListener('change',e=>{const f=e.target.files[0];e.target.valu
 
 /* ---------- toast ---------- */
 let tT=null,tUndo=null;
-function toast(m,undo){$('#tmsg').textContent=m;tUndo=undo||null;$('#tundo').classList.toggle('hide',!undo);$('#toast').hidden=false;clearTimeout(tT);tT=setTimeout(()=>{$('#toast').hidden=true;tUndo=null},undo?6000:3000)}
+function toast(m,undo){if(saveFail&&!synced)m='Gagal menyimpan di HP. Penyimpanan penuh atau diblokir. Salin cadangan sekarang di menu Dompet.';$('#tmsg').textContent=m;tUndo=undo||null;$('#tundo').classList.toggle('hide',!undo);$('#toast').hidden=false;clearTimeout(tT);tT=setTimeout(()=>{$('#toast').hidden=true;tUndo=null},undo?6000:3000)}
 $('#tundo').addEventListener('click',()=>{const u=tUndo;$('#toast').hidden=true;tUndo=null;if(u){u();toast('Dibatalkan')}});
 
 /* ---------- interaksi ---------- */
