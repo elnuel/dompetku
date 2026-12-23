@@ -1,0 +1,11 @@
+{
+  "name": "gemini-tts-mcp",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  // Tanpa id: Wrangler membuat namespace KV-nya otomatis saat deploy.
+  "kv_namespaces": [{ "binding": "AUDIO" }],
+  // GEMINI_API_KEY dan MCP_SECRET diisi sebagai Secret di Cloudflare, jangan di sini.
+  "vars": {
+    "TTS_MODELS": "gemini-3.8-flash-tts,gemini-3.8-flash-lite-tts"
+  }
+}
